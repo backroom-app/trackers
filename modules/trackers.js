@@ -83,8 +83,9 @@ async function resolveLinks(urls) {
 return {
     id: 'trackers',
     name: 'Trackers',
-    version: '1.0.0',
+    version: '1.1.0',
     type: 'TRACKER',
+    hosts: ['imgur.gg', 'fuck-unvaulted.artistgrid.cx', 'trackerapi.artistgrid.cx', 'artists.artistgrid.cx', 'assets.artistgrid.cx'],
     description: 'Community music trackers: artists, eras and playable links.',
     trackerBaseURL: 'https://trackerapi.artistgrid.cx',
     artistsCSVURL: 'https://artists.artistgrid.cx/artists.csv',
