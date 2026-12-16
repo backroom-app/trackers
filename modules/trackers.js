@@ -5,9 +5,10 @@
 
 // Trackers: reads any music tracker spreadsheet itself, with no tracker service in between.
 //
-// - A Google Sheets link (or a bare sheet id, or a "Publish to the web" link) is read from
-//   Google's own CSV output, one tab at a time. Sheets whose owner keeps them private or has
-//   turned off downloads are not read.
+// - A Google Sheets link (or a bare sheet id) is read from Google's own CSV output, one tab
+//   at a time. Sheets whose owner keeps them private or has turned off downloads are not read.
+//   "Publish to the web" links are not read: Google answers them from servers whose names
+//   change, and a module may only reach the exact servers it lists.
 // - CSV or TSV text the app hands over (a file the user picked or pasted) is read the same way.
 // - A tracker website is not read here: it makes its own TRACKER module with the same
 //   exports (readTracker, resolveLinks; see README.md), and users add that module.
@@ -31,23 +32,20 @@ async function get(url, ms) {
 
 // ---------- Where a tracker comes from ----------
 
-// Text -> { kind: 'sheet' | 'published', id, gid }
+// Text -> { kind: 'sheet', id, gid }
 function source(input) {
     const text = clean(typeof input === 'object' && input ? (input.source || input.url || input.sheetId) : input);
     const given = typeof input === 'object' && input && input.gid != null ? clean(input.gid) : '';
     const gid = given || match(text, /[#?&]gid=(\d+)/) || null;
-    let id = match(text, /\/spreadsheets\/d\/e\/(2PACX-[\w-]+)/);
-    if (id) return { kind: 'published', id: id, gid: gid };
-    id = match(text, /\/spreadsheets(?:\/u\/\d+)?\/d\/([\w-]{20,})/);
+    if (/\/spreadsheets\/d\/e\//.test(text) || /^2PACX-/.test(text)) return null;
+    const id = match(text, /\/spreadsheets(?:\/u\/\d+)?\/d\/([\w-]{20,})/);
     if (id) return { kind: 'sheet', id: id, gid: gid };
-    if (/^2PACX-[\w-]+$/.test(text)) return { kind: 'published', id: text, gid: gid };
     if (/^[\w-]{20,}$/.test(text)) return { kind: 'sheet', id: text, gid: gid };
     return null;
 }
 
 function csvAddress(src) {
     const tab = src.gid ? '&gid=' + encodeURIComponent(src.gid) : '';
-    if (src.kind === 'published') return 'https://' + GOOGLE + '/spreadsheets/d/e/' + src.id + '/pub?output=csv' + tab;
     return 'https://' + GOOGLE + '/spreadsheets/d/' + src.id + '/gviz/tq?tqx=out:csv' + tab;
 }
 
@@ -229,7 +227,7 @@ async function readTracker(input) {
         return readRows(parseTable(input.text), input.name);
     }
     const src = source(input);
-    if (!src) throw new Error("That isn't a Google Sheets link.");
+    if (!src) throw new Error("That isn't a Google Sheets link (published-to-web links can't be read; use the sheet's own link).");
     const name = input && typeof input === 'object' ? input.name : null;
     return readSheet(src, name);
 }

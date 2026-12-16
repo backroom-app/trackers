@@ -4,7 +4,7 @@ Two TRACKER modules for Backroom.
 
 | Module | File | What it does |
 |---|---|---|
-| **Trackers** | `modules/trackers.js` | Reads any tracker spreadsheet itself: a Google Sheets link (or sheet id, or "Publish to the web" link), or CSV / TSV text the app hands over. No tracker service in between. |
+| **Trackers** | `modules/trackers.js` | Reads any tracker spreadsheet itself: a Google Sheets link (or sheet id), or CSV / TSV text the app hands over. No tracker service in between. |
 | **ArtistGrid** | `modules/artistgrid.js` | ArtistGrid's artist list, its tracker API and artist images (this was the old Trackers module). |
 
 Raw URLs:
@@ -13,6 +13,7 @@ Raw URLs:
 
 ## How Trackers reads a sheet
 
+- "Publish to the web" links are not read: Google answers them from servers whose names change, and a module reaches only the exact servers it lists.
 - Google Sheets are read from Google's own CSV output (`gviz/tq?tqx=out:csv`), one tab at a time (the link's `gid`, else the first tab). A sheet whose owner keeps it private or has turned off downloads is not read; the module says so.
 - The header row is the first of the top 25 rows with a name/title column. Other columns are found by their header: Era, Notes, Length, Available Length, File/Recording Date, Leak/Surface Date, Type, Quality, OG Filename, and every Link/URL/Download column.
 - Eras come from the Era column. A row whose name cell is stats (`2 OG File`, `5 Snippet`...) or that has an era and no name is the era's header row: its stats and notes become the era's stats and description. With no Era column, a row with one filled cell starts a new section.

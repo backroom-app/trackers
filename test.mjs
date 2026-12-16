@@ -19,10 +19,9 @@ eq(t.hosts.includes('docs.google.com') && !t.hosts.some((h) => h.includes('artis
 eq(T.source('https://docs.google.com/spreadsheets/d/1ivoRJskby8zykhH_szifY4a1HIQCTnVh6c2WfIfMbkM/edit#gid=81595546'),
    { kind: 'sheet', id: '1ivoRJskby8zykhH_szifY4a1HIQCTnVh6c2WfIfMbkM', gid: '81595546' }, 'sheet link with tab');
 eq(T.source('1ivoRJskby8zykhH_szifY4a1HIQCTnVh6c2WfIfMbkM').kind, 'sheet', 'bare sheet id');
-eq(T.source('https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_d-e/pubhtml').kind, 'published', 'published link');
+eq(T.source('https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_d-e/pubhtml'), null, 'published-to-web links are not read (their servers change)');
 eq(T.source('https://example.com/whatever'), null, 'a website is not read (it makes its own module)');
 eq(T.csvAddress({ kind: 'sheet', id: 'ABC', gid: '5' }), 'https://docs.google.com/spreadsheets/d/ABC/gviz/tq?tqx=out:csv&gid=5', 'csv address');
-eq(T.csvAddress({ kind: 'published', id: '2PACX-x', gid: null }), 'https://docs.google.com/spreadsheets/d/e/2PACX-x/pub?output=csv', 'published csv address');
 
 eq(T.parseTable('a,"b ""q"", c","multi\nline"\n1,2,3'), [['a', 'b "q", c', 'multi\nline'], ['1', '2', '3']], 'csv quotes and line breaks');
 eq(T.parseTable('a\tb\n1\t2'), [['a', 'b'], ['1', '2']], 'tsv');
